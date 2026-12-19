@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk.csproj": {}
+    "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk\\HelpDesk.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk.csproj": {
+    "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk\\HelpDesk.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk.csproj",
+        "projectUniqueName": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk\\HelpDesk.csproj",
         "projectName": "HelpDesk",
-        "projectPath": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk.csproj",
+        "projectPath": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk\\HelpDesk.csproj",
         "packagesPath": "C:\\Users\\Pesandi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\obj\\",
+        "outputPath": "C:\\Users\\Pesandi\\Documents\\C# Projects\\HelpDesk\\HelpDesk\\HelpDesk\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -55,19 +55,11 @@
           "dependencies": {
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.0, )"
-            },
-            "Microsoft.EntityFrameworkCore.Design": {
-              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
-              "suppressParent": "All",
-              "target": "Package",
               "version": "[9.0.0, )"
             },
-            "Microsoft.EntityFrameworkCore.Tools": {
-              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
-              "suppressParent": "All",
+            "MySqlConnector": {
               "target": "Package",
-              "version": "[9.0.0, )"
+              "version": "[2.6.1, )"
             },
             "Pomelo.EntityFrameworkCore.MySql": {
               "target": "Package",

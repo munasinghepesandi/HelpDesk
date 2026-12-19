@@ -39,7 +39,8 @@ namespace HelpDesk.Services
                 Categories = categories.Select(c => new SelectListItem
                 {
                     Value = c.CategoryId.ToString(),
-                    Text = c.CategoryName
+                    Text = c.CategoryName,
+                    Selected = categoryId.HasValue && c.CategoryId == categoryId.Value
                 }),
                 CurrentPage = page,
                 TotalCount = totalCount,
@@ -49,6 +50,12 @@ namespace HelpDesk.Services
 
         public async Task<(bool Success, string Message)> CreateRequestAsync(CreateServiceRequestViewModel model)
         {
+            var validPriorities = new[] { "Low", "Medium", "High" };
+            if (!validPriorities.Contains(model.Priority))
+            {
+                return (false, "Invalid priority selected. Allowed values are Low, Medium, or High.");
+            }
+
             // Business Rule 1: Prevent duplicate active request
             bool isDuplicate = await _repository.HasActiveDuplicateAsync(
                 model.RequesterEmail, model.Title, model.CategoryId);

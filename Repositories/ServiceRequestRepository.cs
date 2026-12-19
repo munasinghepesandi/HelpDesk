@@ -83,17 +83,13 @@ namespace HelpDesk.Repositories
 
         public async Task AddRequestAsync(ServiceRequest request, RequestStatusHistory initialHistory)
         {
+            request.StatusHistory.Add(initialHistory);
             _context.ServiceRequests.Add(request);
-            await _context.SaveChangesAsync();
-
-            initialHistory.RequestId = request.RequestId;
-            _context.RequestStatusHistories.Add(initialHistory);
             await _context.SaveChangesAsync();
         }
 
         public async Task UpdateRequestStatusAsync(ServiceRequest request, RequestStatusHistory historyEntry)
         {
-            _context.ServiceRequests.Update(request);
             _context.RequestStatusHistories.Add(historyEntry);
             await _context.SaveChangesAsync();
         }

@@ -1,6 +1,5 @@
-﻿using HelpDesk.Models;
+using HelpDesk.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace HelpDesk.Data
 {
@@ -28,4 +27,3 @@ namespace HelpDesk.Data
         }
     }
 }
-
