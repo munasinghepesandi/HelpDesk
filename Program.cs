@@ -1,5 +1,7 @@
 using HelpDesk.Data;
 using Microsoft.EntityFrameworkCore;
+using HelpDesk.Repositories;
+using HelpDesk.Services;
 
 namespace HelpDesk.Data
 
@@ -17,6 +19,9 @@ namespace HelpDesk.Data
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+            builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+            builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
 
             var app = builder.Build();
 
