@@ -1,28 +1,81 @@
 @model HelpDesk.Models.ViewModels.ServiceRequestListViewModel
 @{
     ViewData["Title"] = "Service Requests";
+    bool hasActiveFilter =
+        !string.IsNullOrWhiteSpace(Model.SearchTerm) ||
+        !string.IsNullOrWhiteSpace(Model.StatusFilter) ||
+        Model.CategoryFilter.HasValue ||
+        !string.IsNullOrWhiteSpace(Model.PriorityFilter) ||
+        Model.SortBy != "newest";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Service Requests</h2>
-    <a asp-action="Create" class="btn btn-primary">+ New Service Request</a>
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h2 class="hd-page-title">Service Requests</h2>
+        <p class="hd-page-subtitle">Track, filter, and manage IT support tickets across their lifecycle.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary px-3 py-2">+ New Service Request</a>
 </div>
 
 @if (TempData["SuccessMessage"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
         @TempData["SuccessMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 
-<!-- Search & Filter Form -->
-<form method="get" asp-action="Index" class="card card-body bg-light mb-4">
-    <div class="row g-2">
-        <div class="col-md-4">
-            <input type="text" name="search" value="@Model.SearchTerm" class="form-control" placeholder="Search by Ref Code, Title, Name, Email..." />
+<!-- Live Status Summary Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md">
+        <a asp-action="Index" asp-route-sortBy="@Model.SortBy" class="text-decoration-none d-block h-100">
+            <div class="hd-stat-card hd-stat-total @(string.IsNullOrEmpty(Model.StatusFilter) ? "is-active" : "")">
+                <div class="hd-stat-label">Total</div>
+                <div class="hd-stat-value">@Model.AllRequestsCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md">
+        <a asp-action="Index" asp-route-status="Open" asp-route-sortBy="@Model.SortBy" class="text-decoration-none d-block h-100">
+            <div class="hd-stat-card hd-stat-open @(Model.StatusFilter == "Open" ? "is-active" : "")">
+                <div class="hd-stat-label">Open</div>
+                <div class="hd-stat-value">@Model.OpenCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md">
+        <a asp-action="Index" asp-route-status="In Progress" asp-route-sortBy="@Model.SortBy" class="text-decoration-none d-block h-100">
+            <div class="hd-stat-card hd-stat-progress @(Model.StatusFilter == "In Progress" ? "is-active" : "")">
+                <div class="hd-stat-label">In Progress</div>
+                <div class="hd-stat-value">@Model.InProgressCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md">
+        <a asp-action="Index" asp-route-status="Resolved" asp-route-sortBy="@Model.SortBy" class="text-decoration-none d-block h-100">
+            <div class="hd-stat-card hd-stat-resolved @(Model.StatusFilter == "Resolved" ? "is-active" : "")">
+                <div class="hd-stat-label">Resolved</div>
+                <div class="hd-stat-value">@Model.ResolvedCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md">
+        <a asp-action="Index" asp-route-status="Closed" asp-route-sortBy="@Model.SortBy" class="text-decoration-none d-block h-100">
+            <div class="hd-stat-card hd-stat-closed @(Model.StatusFilter == "Closed" ? "is-active" : "")">
+                <div class="hd-stat-label">Closed</div>
+                <div class="hd-stat-value">@Model.ClosedCount</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Search, Filter & Sort Toolbar -->
+<form method="get" asp-action="Index" class="hd-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-3 col-md-6">
+            <input type="text" name="search" value="@Model.SearchTerm" class="form-control" placeholder="Search Ref, Title, Name, Email..." />
         </div>
-        <div class="col-md-2">
+        <div class="col-lg-2 col-md-3 col-6">
             <select name="status" class="form-select">
                 <option value="">All Statuses</option>
                 <option value="Open" selected="@(Model.StatusFilter == "Open")">Open</option>
@@ -31,12 +84,12 @@
                 <option value="Closed" selected="@(Model.StatusFilter == "Closed")">Closed</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-lg-2 col-md-3 col-6">
             <select name="categoryId" asp-items="Model.Categories" class="form-select">
                 <option value="">All Categories</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-lg-2 col-md-4 col-6">
             <select name="priority" class="form-select">
                 <option value="">All Priorities</option>
                 <option value="Low" selected="@(Model.PriorityFilter == "Low")">Low</option>
@@ -44,81 +97,116 @@
                 <option value="High" selected="@(Model.PriorityFilter == "High")">High</option>
             </select>
         </div>
-        <div class="col-md-2 d-flex gap-1">
-            <button type="submit" class="btn btn-dark w-100">Filter</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <div class="col-lg-2 col-md-5 col-6">
+            <select name="sortBy" class="form-select">
+                <option value="newest" selected="@(Model.SortBy == "newest")">Newest First</option>
+                <option value="oldest" selected="@(Model.SortBy == "oldest")">Oldest First</option>
+                <option value="priority_high" selected="@(Model.SortBy == "priority_high")">Priority: High &rarr; Low</option>
+                <option value="priority_low" selected="@(Model.SortBy == "priority_low")">Priority: Low &rarr; High</option>
+            </select>
+        </div>
+        <div class="col-lg-1 col-md-3">
+            <button type="submit" class="btn btn-dark w-100">Apply</button>
         </div>
     </div>
+    @if (hasActiveFilter)
+    {
+        <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+            <span>Showing <strong class="text-dark">@Model.TotalCount</strong> matching request(s)</span>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Reset Filters</a>
+        </div>
+    }
 </form>
 
 <!-- Requests Table -->
-<div class="table-responsive">
-    <table class="table table-hover table-bordered align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>Ref Code</th>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Requester</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Created At</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Requests.Any())
-            {
+<div class="hd-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table hd-table mb-0">
+            <thead>
                 <tr>
-                    <td colspan="8" class="text-center text-muted py-4">No service requests found.</td>
+                    <th>Ref Code</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Requester</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-end">Action</th>
                 </tr>
-            }
-            else
-            {
-                @foreach (var item in Model.Requests)
+            </thead>
+            <tbody>
+                @if (!Model.Requests.Any())
                 {
-                    var statusBadge = item.Status switch
-                    {
-                        "Open" => "bg-primary",
-                        "In Progress" => "bg-warning text-dark",
-                        "Resolved" => "bg-success",
-                        "Closed" => "bg-secondary",
-                        _ => "bg-light text-dark"
-                    };
-
-                    var priorityBadge = item.Priority switch
-                    {
-                        "High" => "text-danger fw-bold",
-                        "Medium" => "text-warning fw-semibold",
-                        _ => "text-muted"
-                    };
-
                     <tr>
-                        <td><strong>@item.ReferenceCode</strong></td>
-                        <td>@item.Title</td>
-                        <td>@item.Category?.CategoryName</td>
-                        <td>
-                            <div>@item.RequesterName</div>
-                            <small class="text-muted">@item.RequesterEmail</small>
-                        </td>
-                        <td><span class="@priorityBadge">@item.Priority</span></td>
-                        <td><span class="badge @statusBadge">@item.Status</span></td>
-                        <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>
-                            <a asp-action="Details" asp-route-id="@item.RequestId" class="btn btn-sm btn-outline-primary">View / Update</a>
+                        <td colspan="8" class="p-0 border-0">
+                            <div class="hd-empty-state">
+                                <div class="hd-empty-icon" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                </div>
+                                <h6 class="fw-semibold text-dark mb-1">No service requests found</h6>
+                                <p class="small mb-3">No service requests match your search or filter criteria.</p>
+                                @if (hasActiveFilter)
+                                {
+                                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Create" class="btn btn-sm btn-primary">+ Create First Request</a>
+                                }
+                            </div>
                         </td>
                     </tr>
                 }
-            }
-        </tbody>
-    </table>
+                else
+                {
+                    @foreach (var item in Model.Requests)
+                    {
+                        var statusClass = item.Status switch
+                        {
+                            "Open" => "hd-status-open",
+                            "In Progress" => "hd-status-progress",
+                            "Resolved" => "hd-status-resolved",
+                            "Closed" => "hd-status-closed",
+                            _ => "hd-status-closed"
+                        };
+
+                        var priorityClass = item.Priority switch
+                        {
+                            "High" => "hd-priority-high",
+                            "Medium" => "hd-priority-medium",
+                            _ => "hd-priority-low"
+                        };
+
+                        <tr>
+                            <td><span class="hd-ref-code">@item.ReferenceCode</span></td>
+                            <td class="fw-semibold text-dark">@item.Title</td>
+                            <td><span class="hd-category-tag">@item.Category?.CategoryName</span></td>
+                            <td>
+                                <div class="fw-medium text-dark">@item.RequesterName</div>
+                                <div class="small text-muted">@item.RequesterEmail</div>
+                            </td>
+                            <td><span class="hd-pill @priorityClass">@item.Priority</span></td>
+                            <td><span class="hd-pill @statusClass">@item.Status</span></td>
+                            <td class="small text-muted text-nowrap">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.RequestId" class="btn btn-sm btn-outline-primary">View / Update</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- Pagination -->
 @if (Model.TotalPages > 1)
 {
-    <nav>
-        <ul class="pagination justify-content-center">
+    <nav class="mt-4" aria-label="Service requests pagination">
+        <ul class="pagination justify-content-center mb-0">
             @for (int i = 1; i <= Model.TotalPages; i++)
             {
                 <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
@@ -128,7 +216,8 @@
                        asp-route-search="@Model.SearchTerm"
                        asp-route-status="@Model.StatusFilter"
                        asp-route-categoryId="@Model.CategoryFilter"
-                       asp-route-priority="@Model.PriorityFilter">@i</a>
+                       asp-route-priority="@Model.PriorityFilter"
+                       asp-route-sortBy="@Model.SortBy">@i</a>
                 </li>
             }
         </ul>

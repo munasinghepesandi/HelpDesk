@@ -15,9 +15,10 @@ namespace HelpDesk.Controllers
         }
 
         // GET: /ServiceRequests
-        public async Task<IActionResult> Index(string? search, string? status, int? categoryId, string? priority, int page = 1)
+        public async Task<IActionResult> Index(
+            string? search, string? status, int? categoryId, string? priority, string? sortBy = "newest", int page = 1)
         {
-            var viewModel = await _service.GetRequestsAsync(search, status, categoryId, priority, page, 10);
+            var viewModel = await _service.GetRequestsAsync(search, status, categoryId, priority, sortBy, page, 10);
             return View(viewModel);
         }
 

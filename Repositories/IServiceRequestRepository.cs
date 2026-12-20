@@ -6,9 +6,10 @@ namespace HelpDesk.Repositories
     {
         Task<List<Category>> GetAllCategoriesAsync();
         Task<(List<ServiceRequest> Items, int TotalCount)> GetPagedRequestsAsync(
-            string? search, string? status, int? categoryId, string? priority, int page, int pageSize);
+            string? search, string? status, int? categoryId, string? priority, string? sortBy, int page, int pageSize);
+        Task<Dictionary<string, int>> GetStatusCountsAsync();
         Task<ServiceRequest?> GetByIdWithDetailsAsync(int id);
-        Task<bool> HasActiveDuplicateAsync(string email, string title, int categoryId);
+        Task<bool> HasActiveDuplicateAsync(string email, string title);
         Task<string> GetLastReferenceCodeAsync();
         Task AddRequestAsync(ServiceRequest request, RequestStatusHistory initialHistory);
         Task UpdateRequestStatusAsync(ServiceRequest request, RequestStatusHistory historyEntry);

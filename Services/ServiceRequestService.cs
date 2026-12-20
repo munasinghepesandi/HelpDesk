@@ -20,14 +20,16 @@ namespace HelpDesk.Services
         }
 
         public async Task<ServiceRequestListViewModel> GetRequestsAsync(
-            string? search, string? status, int? categoryId, string? priority, int page, int pageSize = 10)
+            string? search, string? status, int? categoryId, string? priority, string? sortBy, int page, int pageSize = 10)
         {
             if (page < 1) page = 1;
+            string normalizedSort = sortBy is "oldest" or "priority_high" or "priority_low" ? sortBy : "newest";
 
             var (items, totalCount) = await _repository.GetPagedRequestsAsync(
-                search, status, categoryId, priority, page, pageSize);
+                search, status, categoryId, priority, normalizedSort, page, pageSize);
 
             var categories = await _repository.GetAllCategoriesAsync();
+            var statusCounts = await _repository.GetStatusCountsAsync();
 
             return new ServiceRequestListViewModel
             {
@@ -36,12 +38,17 @@ namespace HelpDesk.Services
                 StatusFilter = status,
                 CategoryFilter = categoryId,
                 PriorityFilter = priority,
+                SortBy = normalizedSort,
                 Categories = categories.Select(c => new SelectListItem
                 {
                     Value = c.CategoryId.ToString(),
                     Text = c.CategoryName,
                     Selected = categoryId.HasValue && c.CategoryId == categoryId.Value
                 }),
+                OpenCount = statusCounts.GetValueOrDefault("Open"),
+                InProgressCount = statusCounts.GetValueOrDefault("In Progress"),
+                ResolvedCount = statusCounts.GetValueOrDefault("Resolved"),
+                ClosedCount = statusCounts.GetValueOrDefault("Closed"),
                 CurrentPage = page,
                 TotalCount = totalCount,
                 TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
@@ -56,13 +63,18 @@ namespace HelpDesk.Services
                 return (false, "Invalid priority selected. Allowed values are Low, Medium, or High.");
             }
 
-            // Business Rule 1: Prevent duplicate active request
+            if (string.IsNullOrWhiteSpace(model.Title) || model.Title.Trim().Length < 5)
+            {
+                return (false, "Title must be at least 5 characters long.");
+            }
+
+            // Business Rule 1: Prevent duplicate active request (same email + title while Open or In Progress)
             bool isDuplicate = await _repository.HasActiveDuplicateAsync(
-                model.RequesterEmail, model.Title, model.CategoryId);
+                model.RequesterEmail, model.Title);
 
             if (isDuplicate)
             {
-                return (false, "An active request (Open or In Progress) with the same title and category already exists for this email.");
+                return (false, "An active request (Open or In Progress) with the same title already exists for this email.");
             }
 
             // Business Rule 2: Auto-generate Reference Code (SR-0001)
@@ -153,10 +165,10 @@ namespace HelpDesk.Services
         {
             return currentStatus switch
             {
-                "Open" => new List<string> { "In Progress", "Resolved", "Closed" },
-                "In Progress" => new List<string> { "Resolved", "Closed" },
+                "Open" => new List<string> { "In Progress", "Closed" },
+                "In Progress" => new List<string> { "Resolved", "Open" },
                 "Resolved" => new List<string> { "Closed", "In Progress" },
-                "Closed" => new List<string>(), // Closed requests cannot be changed
+                "Closed" => new List<string>(), // Terminal state: Closed requests cannot be changed
                 _ => new List<string>()
             };
         }

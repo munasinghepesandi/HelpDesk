@@ -33,6 +33,9 @@ namespace HelpDesk.Data
                 WebRootPath = Path.Combine(contentRoot, "wwwroot")
             });
 
+            // Optional local override file (gitignored) so DB credentials stay out of source control
+            builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
@@ -41,7 +44,7 @@ namespace HelpDesk.Data
             {
                 throw new InvalidOperationException(
                     "Connection string 'DefaultConnection' was not found. " +
-                    "Ensure you opened HelpDesk/HelpDesk/HelpDesk.csproj (via HelpDesk.slnx) and that appsettings.json defines ConnectionStrings:DefaultConnection.");
+                    "Configure ConnectionStrings:DefaultConnection in appsettings.json or appsettings.Local.json.");
             }
 
             ServerVersion serverVersion;
@@ -54,8 +57,8 @@ namespace HelpDesk.Data
                 Console.WriteLine($"Database Connection Error: {ex.Message}");
                 Console.WriteLine("Please ensure:");
                 Console.WriteLine("  1. MySQL server is running on localhost:3306");
-                Console.WriteLine("  2. Database 'srt' exists");
-                Console.WriteLine("  3. 'root' user password is correct in appsettings.json");
+                Console.WriteLine("  2. Database 'srt' exists (run database/helpdesk_schema.sql)");
+                Console.WriteLine("  3. 'root' user password is correct in appsettings.Local.json or appsettings.json");
                 throw;
             }
 

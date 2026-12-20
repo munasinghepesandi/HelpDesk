@@ -31,6 +31,7 @@ namespace HelpDesk.Models
         public int CategoryId { get; set; }
 
         [Required(ErrorMessage = "Title is required.")]
+        [MinLength(5, ErrorMessage = "Title must be at least 5 characters long.")]
         [StringLength(200)]
         [Column("title")]
         public string Title { get; set; } = string.Empty;

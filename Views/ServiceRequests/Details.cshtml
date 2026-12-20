@@ -1,22 +1,38 @@
 @model HelpDesk.Models.ViewModels.ServiceRequestDetailsViewModel
 @{
     ViewData["Title"] = $"Request {Model.Request.ReferenceCode}";
+
+    string GetStatusClass(string status) => status switch
+    {
+        "Open" => "hd-status-open",
+        "In Progress" => "hd-status-progress",
+        "Resolved" => "hd-status-resolved",
+        "Closed" => "hd-status-closed",
+        _ => "hd-status-closed"
+    };
+
+    string GetPriorityClass(string priority) => priority switch
+    {
+        "High" => "hd-priority-high",
+        "Medium" => "hd-priority-medium",
+        _ => "hd-priority-low"
+    };
 }
 
 <div class="mb-3">
-    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Back to Service Requests</a>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Back to Service Requests</a>
 </div>
 
 @if (TempData["SuccessMessage"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
         @TempData["SuccessMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 @if (TempData["ErrorMessage"] != null)
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
         @TempData["ErrorMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
@@ -24,87 +40,101 @@
 
 <div class="row g-4">
     <!-- Left Column: Request Details & History -->
-    <div class="col-md-8">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">@Model.Request.ReferenceCode: @Model.Request.Title</h4>
-                <span class="badge bg-info text-dark fs-6">@Model.Request.Status</span>
+    <div class="col-lg-8">
+        <div class="hd-card mb-4">
+            <div class="hd-card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                    <span class="hd-ref-code mb-2">@Model.Request.ReferenceCode</span>
+                    <h3 class="h4 fw-bold mb-0">@Model.Request.Title</h3>
+                </div>
+                <div class="d-flex gap-2">
+                    <span class="hd-pill @GetPriorityClass(Model.Request.Priority)">@Model.Request.Priority</span>
+                    <span class="hd-pill @GetStatusClass(Model.Request.Status)">@Model.Request.Status</span>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Requester:</div>
-                    <div class="col-sm-8"><strong>@Model.Request.RequesterName</strong> (@Model.Request.RequesterEmail)</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Category:</div>
-                    <div class="col-sm-8">@Model.Request.Category?.CategoryName</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Priority:</div>
-                    <div class="col-sm-8"><strong>@Model.Request.Priority</strong></div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Created At:</div>
-                    <div class="col-sm-8">@Model.Request.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</div>
-                </div>
-                @if (Model.Request.UpdatedAt.HasValue)
-                {
-                    <div class="row mb-3">
-                        <div class="col-sm-4 text-muted">Last Updated:</div>
-                        <div class="col-sm-8">@Model.Request.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-semibold mb-1">Requester</div>
+                        <div class="fw-semibold text-dark">@Model.Request.RequesterName</div>
+                        <div class="small text-muted">@Model.Request.RequesterEmail</div>
                     </div>
-                }
-                <hr />
-                <h6>Description</h6>
-                <p class="mb-0" style="white-space: pre-line;">@Model.Request.Description</p>
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-semibold mb-1">Category</div>
+                        <span class="hd-category-tag">@Model.Request.Category?.CategoryName</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-semibold mb-1">Created At</div>
+                        <div class="text-dark">@Model.Request.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                    </div>
+                    @if (Model.Request.UpdatedAt.HasValue)
+                    {
+                        <div class="col-sm-6">
+                            <div class="small text-muted text-uppercase fw-semibold mb-1">Last Updated</div>
+                            <div class="text-dark">@Model.Request.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                        </div>
+                    }
+                </div>
+
+                <div class="pt-3 border-top">
+                    <div class="small text-muted text-uppercase fw-semibold mb-2">Description</div>
+                    <p class="mb-0 text-dark" style="white-space: pre-line; line-height: 1.65;">@Model.Request.Description</p>
+                </div>
             </div>
         </div>
 
-        <!-- Audit Log / Status History -->
-        <div class="card shadow-sm">
-            <div class="card-header bg-light">
-                <h5 class="mb-0">Status History (Audit Log)</h5>
+        <!-- Audit Log / Status History Timeline -->
+        <div class="hd-card">
+            <div class="hd-card-header d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Status History (Audit Log)</h5>
+                <span class="badge bg-light text-muted border">@Model.History.Count entry(ies)</span>
             </div>
-            <ul class="list-group list-group-flush">
-                @foreach (var log in Model.History)
-                {
-                    <li class="list-group-item">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                @if (string.IsNullOrEmpty(log.PreviousStatus))
-                                {
-                                    <span class="badge bg-primary">@log.NewStatus</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">@log.PreviousStatus</span>
-                                    <span>&rarr;</span>
-                                    <span class="badge bg-success">@log.NewStatus</span>
-                                }
+            <div class="card-body p-4">
+                <ul class="hd-timeline">
+                    @foreach (var log in Model.History)
+                    {
+                        <li class="hd-timeline-item">
+                            <span class="hd-timeline-dot" aria-hidden="true"></span>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (string.IsNullOrEmpty(log.PreviousStatus))
+                                    {
+                                        <span class="hd-pill @GetStatusClass(log.NewStatus)">@log.NewStatus</span>
+                                        <span class="small text-muted">Created</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="hd-pill @GetStatusClass(log.PreviousStatus)">@log.PreviousStatus</span>
+                                        <span class="text-muted">&rarr;</span>
+                                        <span class="hd-pill @GetStatusClass(log.NewStatus)">@log.NewStatus</span>
+                                    }
+                                </div>
+                                <small class="text-muted">@log.ChangedAt.ToString("yyyy-MM-dd HH:mm:ss")</small>
                             </div>
-                            <small class="text-muted">@log.ChangedAt.ToString("yyyy-MM-dd HH:mm:ss")</small>
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(log.Note))
-                        {
-                            <p class="mb-0 mt-2 text-dark"><small><strong>Note:</strong> @log.Note</small></p>
-                        }
-                    </li>
-                }
-            </ul>
+                            @if (!string.IsNullOrWhiteSpace(log.Note))
+                            {
+                                <div class="small text-dark bg-light rounded-3 px-3 py-2 mt-2 border">
+                                    @log.Note
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
         </div>
     </div>
 
     <!-- Right Column: Update Status -->
-    <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Update Status</h5>
+    <div class="col-lg-4">
+        <div class="hd-card hd-sticky-card">
+            <div class="hd-card-header">
+                <h5 class="fw-bold mb-0">Update Status</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 @if (!Model.AllowedNextStatuses.Any())
                 {
                     <div class="alert alert-secondary mb-0">
-                        This request is <strong>Closed</strong> and can no longer be modified.
+                        This request is <strong>Closed</strong> and can no longer be modified or reopened.
                     </div>
                 }
                 else
@@ -113,7 +143,14 @@
                         <input type="hidden" name="requestId" value="@Model.Request.RequestId" />
 
                         <div class="mb-3">
-                            <label class="form-label">New Status</label>
+                            <label class="form-label">Current Status</label>
+                            <div>
+                                <span class="hd-pill @GetStatusClass(Model.Request.Status)">@Model.Request.Status</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Next Status</label>
                             <select name="newStatus" class="form-select" required>
                                 <option value="">-- Select Next Status --</option>
                                 @foreach (var status in Model.AllowedNextStatuses)
@@ -123,13 +160,13 @@
                             </select>
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-4">
                             <label class="form-label">Resolution / Update Note</label>
-                            <textarea name="note" class="form-control" rows="3" placeholder="Required if marking as Resolved or Closed..."></textarea>
+                            <textarea name="note" class="form-control" rows="4" placeholder="Required when marking as Resolved or Closed..."></textarea>
                             <div class="form-text">Mandatory when changing status to Resolved or Closed.</div>
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100">Update Status</button>
+                        <button type="submit" class="btn btn-primary w-100 py-2">Update Status</button>
                     </form>
                 }
             </div>

@@ -8,38 +8,47 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="bg-light">
+<body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark shadow-sm mb-4">
+        <nav class="navbar navbar-expand-sm navbar-dark hd-navbar mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="ServiceRequests" asp-action="Index">HelpDesk Tracker</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <a class="hd-brand me-4" asp-controller="ServiceRequests" asp-action="Index">
+                    <span class="hd-brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </span>
+                    <span>HelpDesk Tracker</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+                    <ul class="navbar-nav gap-1 me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-white" asp-controller="ServiceRequests" asp-action="Index">All Requests</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-controller="ServiceRequests" asp-action="Create">+ New Request</a>
+                            <a class="nav-link hd-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                               asp-controller="ServiceRequests" asp-action="Index">All Requests</a>
                         </li>
                     </ul>
+                    <div class="d-flex mt-2 mt-sm-0">
+                        <a class="nav-link hd-nav-cta" asp-controller="ServiceRequests" asp-action="Create">+ New Request</a>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-4">
+    <div class="container hd-main">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted py-3 mt-5 bg-white">
-        <div class="container text-center">
-            &copy; 2026 - HelpDesk Service Request Tracker
+    <footer class="hd-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 <strong class="text-dark">HelpDesk</strong> Service Request Tracker</span>
+            <span class="small">IT Support Portal &middot; ASP.NET Core MVC</span>
         </div>
     </footer>
 

@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio & IDE files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+.idea/
+
+# Local secrets / connection string overrides
+appsettings.Local.json
+appsettings.*.local.json
+
+# OS generated files
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

@@ -19,7 +19,7 @@ namespace HelpDesk.Repositories
         }
 
         public async Task<(List<ServiceRequest> Items, int TotalCount)> GetPagedRequestsAsync(
-            string? search, string? status, int? categoryId, string? priority, int page, int pageSize)
+            string? search, string? status, int? categoryId, string? priority, string? sortBy, int page, int pageSize)
         {
             var query = _context.ServiceRequests
                 .Include(sr => sr.Category)
@@ -46,13 +46,32 @@ namespace HelpDesk.Repositories
 
             int totalCount = await query.CountAsync();
 
+            query = sortBy switch
+            {
+                "oldest" => query.OrderBy(sr => sr.CreatedAt),
+                "priority_high" => query
+                    .OrderBy(sr => sr.Priority == "High" ? 1 : sr.Priority == "Medium" ? 2 : 3)
+                    .ThenByDescending(sr => sr.CreatedAt),
+                "priority_low" => query
+                    .OrderBy(sr => sr.Priority == "Low" ? 1 : sr.Priority == "Medium" ? 2 : 3)
+                    .ThenByDescending(sr => sr.CreatedAt),
+                _ => query.OrderByDescending(sr => sr.CreatedAt)
+            };
+
             var items = await query
-                .OrderByDescending(sr => sr.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
             return (items, totalCount);
+        }
+
+        public async Task<Dictionary<string, int>> GetStatusCountsAsync()
+        {
+            return await _context.ServiceRequests
+                .GroupBy(sr => sr.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Status, x => x.Count);
         }
 
         public async Task<ServiceRequest?> GetByIdWithDetailsAsync(int id)
@@ -63,12 +82,14 @@ namespace HelpDesk.Repositories
                 .FirstOrDefaultAsync(sr => sr.RequestId == id);
         }
 
-        public async Task<bool> HasActiveDuplicateAsync(string email, string title, int categoryId)
+        public async Task<bool> HasActiveDuplicateAsync(string email, string title)
         {
+            string normalizedEmail = email.Trim().ToLower();
+            string normalizedTitle = title.Trim().ToLower();
+
             return await _context.ServiceRequests.AnyAsync(sr =>
-                sr.RequesterEmail.ToLower() == email.Trim().ToLower() &&
-                sr.Title.ToLower() == title.Trim().ToLower() &&
-                sr.CategoryId == categoryId &&
+                sr.RequesterEmail.ToLower() == normalizedEmail &&
+                sr.Title.ToLower() == normalizedTitle &&
                 (sr.Status == "Open" || sr.Status == "In Progress"));
         }
 
