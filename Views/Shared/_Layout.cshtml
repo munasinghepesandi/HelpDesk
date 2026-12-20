@@ -10,30 +10,24 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark hd-navbar mb-4">
+        <div class="hd-accent-bar"></div>
+        <nav class="navbar navbar-light hd-navbar mb-4">
             <div class="container">
                 <a class="hd-brand me-4" asp-controller="ServiceRequests" asp-action="Index">
-                    <span class="hd-brand-mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    <img src="~/images/Sri_Lanka_Insurance_new_logo.png" class="hd-brand-logo" alt="Sri Lanka Insurance" />
+                    <span class="hd-brand-divider" aria-hidden="true"></span>
+                    <span class="hd-brand-text">
+                        <span class="hd-brand-title">HelpDesk Tracker</span>
+                        <span class="hd-brand-sub">IT Service Portal</span>
+                    </span>
+                </a>
+                <div class="hd-support-group ms-auto"> 
+                    <span class="hd-support-icon hd-login-icon" role="img" aria-label="Login icon" title="Login">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M5 21a7 7 0 0 1 14 0"></path>
                         </svg>
                     </span>
-                    <span>HelpDesk Tracker</span>
-                </a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
-                    <ul class="navbar-nav gap-1 me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link hd-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
-                               asp-controller="ServiceRequests" asp-action="Index">All Requests</a>
-                        </li>
-                    </ul>
-                    <div class="d-flex mt-2 mt-sm-0">
-                        <a class="nav-link hd-nav-cta" asp-controller="ServiceRequests" asp-action="Create">+ New Request</a>
-                    </div>
                 </div>
             </div>
         </nav>
@@ -45,9 +39,9 @@
         </main>
     </div>
 
-    <footer class="hd-footer">
+    <footer class="hd-footer bg-dark">
         <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-            <span>&copy; 2026 <strong class="text-dark">HelpDesk</strong> Service Request Tracker</span>
+            <span>&copy; 2026 <strong>Sri Lanka Insurance</strong> &middot; HelpDesk Service Request Tracker</span>
             <span class="small">IT Support Portal &middot; ASP.NET Core MVC</span>
         </div>
     </footer>
